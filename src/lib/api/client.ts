@@ -18,7 +18,7 @@ import { fuelLoads } from "@/mocks/fuel";
 import { tireRecords } from "@/mocks/tires";
 import { tollPassages } from "@/mocks/tolls";
 import { routes, positionAt } from "@/mocks/routes-geo";
-import type { GpsPosition, Order, OrderStatus, OrderCost, InvoiceStatus, Stop, TripStatus, IncidentSeverity } from "@/mocks/types";
+import type { GpsPosition, Order, OrderStatus, OrderCost, InvoiceStatus, Stop, Trip, TripStatus, IncidentSeverity } from "@/mocks/types";
 
 const VALID_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   borrador: ["planificada", "cancelada"],
@@ -131,6 +131,61 @@ export const api = {
     order.assignedDriverName = driver.name;
     order.activityLog.push({ id: `a${Date.now()}`, timestamp: new Date().toISOString(), user: "Admin", action: `Asignado: ${vehicle.plate} · ${driver.name}` });
     return { ...order };
+  },
+
+  async getPlannableOrders() {
+    await delay();
+    return orders.filter((o) => o.status === "planificada" && !o.tripId);
+  },
+
+  async createTripFromPlanning(orderIds: string[], vehicleId: string, driverId: string): Promise<Trip[]> {
+    await delay(600);
+    const vehicle = vehicles.find((v) => v.id === vehicleId);
+    const driver = drivers.find((d) => d.id === driverId);
+    if (!vehicle || !driver) throw new Error("Vehículo o conductor no encontrado");
+    if (vehicle.status !== "disponible") throw new Error("El vehículo no está disponible");
+    if (driver.status !== "disponible") throw new Error("El conductor no está disponible");
+
+    const ROUTE_KM: Record<string, number> = { r1: 120, r2: 520, r3: 345 };
+    const findRoute = (origin: string, dest: string) => {
+      if (origin === "Santiago" && dest === "Valparaíso") return "r1";
+      if (origin === "Santiago" && dest === "Concepción") return "r2";
+      if (origin === "Valparaíso" && dest === "La Serena") return "r3";
+      return routes[(origin.charCodeAt(0) + dest.charCodeAt(0)) % routes.length].id;
+    };
+
+    const created: Trip[] = [];
+    const now = new Date().toISOString();
+
+    for (const orderId of orderIds) {
+      const order = orders.find((o) => o.id === orderId);
+      if (!order) throw new Error(`Orden ${orderId} no encontrada`);
+      if (order.tripId) throw new Error(`La orden ${order.code} ya tiene un viaje asignado`);
+
+      const routeId = findRoute(order.origin, order.destination);
+      const distanceKm = ROUTE_KM[routeId] ?? 200;
+      const newTrip: Trip = {
+        id: `t${trips.length + 1}`,
+        code: `VJ-2026-${String(trips.length + 1).padStart(4, "0")}`,
+        orderId: order.id, vehicleId: vehicle.id, vehiclePlate: vehicle.plate,
+        driverId: driver.id, driverName: driver.name,
+        status: "programado", progress: 0,
+        etaMinutes: Math.round(distanceKm / 80 * 60),
+        routeId, stops: order.stops, plannedAt: now,
+        distanceKm, activityLog: [{ id: "ta0", timestamp: now, user: "Planificador", action: "Viaje creado desde planificación" }],
+        notes: [], incidentCount: 0,
+      };
+      trips.push(newTrip);
+
+      order.tripId = newTrip.id;
+      order.assignedVehicleId = vehicle.id;
+      order.assignedVehiclePlate = vehicle.plate;
+      order.assignedDriverId = driver.id;
+      order.assignedDriverName = driver.name;
+      order.activityLog.push({ id: `a${Date.now()}`, timestamp: now, user: "Planificador", action: `Viaje ${newTrip.code} creado — ${vehicle.plate} · ${driver.name}` });
+      created.push(newTrip);
+    }
+    return created;
   },
 
   async getTrips(filter?: { status?: TripStatus; q?: string }) {

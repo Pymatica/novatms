@@ -49,6 +49,21 @@ export const useAssignOrder = () => {
     },
   });
 };
+export const usePlannableOrders = () =>
+  useQuery({ queryKey: ["orders", "plannable"], queryFn: () => api.getPlannableOrders() });
+
+export const useCreateTripFromPlanning = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ orderIds, vehicleId, driverId }: { orderIds: string[]; vehicleId: string; driverId: string }) =>
+      api.createTripFromPlanning(orderIds, vehicleId, driverId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.invalidateQueries({ queryKey: ["trips"] });
+    },
+  });
+};
+
 export const useTrips = (filter?: { status?: TripStatus; q?: string }) =>
   useQuery({ queryKey: ["trips", filter], queryFn: () => api.getTrips(filter) });
 export const useTrip = (id: string) => useQuery({ queryKey: ["trip", id], queryFn: () => api.getTrip(id) });
