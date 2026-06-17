@@ -25,6 +25,16 @@ describe("mock api", () => {
     expect(await api.getVehicle("nope")).toBeNull();
   });
 
+  it("getCustomer returns a customer by id, null when missing", async () => {
+    expect((await api.getCustomer("cu1"))?.id).toBe("cu1");
+    expect(await api.getCustomer("nope")).toBeNull();
+  });
+
+  it("getDriver returns a driver by id, null when missing", async () => {
+    expect((await api.getDriver("d1"))?.id).toBe("d1");
+    expect(await api.getDriver("nope")).toBeNull();
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);

@@ -15,9 +15,11 @@ export const api = {
   async getCompany() { await delay(); return company; },
   async getUsers() { await delay(); return users; },
   async getCustomers() { await delay(); return customers; },
+  async getCustomer(id: string) { await delay(); return customers.find((c) => c.id === id) ?? null; },
   async getVehicles() { await delay(); return vehicles; },
   async getVehicle(id: string) { await delay(); return vehicles.find((v) => v.id === id) ?? null; },
   async getDrivers() { await delay(); return drivers; },
+  async getDriver(id: string) { await delay(); return drivers.find((d) => d.id === id) ?? null; },
 
   async getOrders(filter?: { status?: OrderStatus; q?: string }) {
     await delay();
