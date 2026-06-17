@@ -1,0 +1,25 @@
+import { Link, useLocation } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
+
+const LABELS: Record<string, string> = {
+  "": "Dashboard", orders: "Órdenes", trips: "Viajes",
+  tracking: "Tracking", "control-tower": "Torre de Control",
+};
+
+export function Breadcrumbs() {
+  const { pathname } = useLocation();
+  const parts = pathname.split("/").filter(Boolean);
+  const crumbs = [{ to: "/", label: "Dashboard" }];
+  let acc = "";
+  for (const p of parts) { acc += `/${p}`; crumbs.push({ to: acc, label: LABELS[p] ?? p }); }
+  return (
+    <nav className="flex items-center gap-1 text-sm text-muted-foreground">
+      {crumbs.map((c, i) => (
+        <span key={c.to} className="flex items-center gap-1">
+          {i > 0 && <ChevronRight className="h-3 w-3" />}
+          <Link to={c.to} className="hover:text-foreground">{c.label}</Link>
+        </span>
+      ))}
+    </nav>
+  );
+}
