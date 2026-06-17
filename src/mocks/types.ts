@@ -101,6 +101,10 @@ export interface Contract {
   startDate: string; endDate: string; status: ContractStatus; annualValue: number; rateIds: string[];
 }
 
+export interface AuditEntry {
+  id: string; user: string; action: string; module: string; detail: string; timestamp: string;
+}
+
 export interface Kpi { id: string; label: string; value: number; unit: string; trend: number; target?: number; }
 export interface Alert { id: string; severity: IncidentSeverity; message: string; createdAt: string; }
 export interface GeoRoute { id: string; name: string; path: [number, number][]; }

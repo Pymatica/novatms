@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./client";
 import type { OrderStatus, InvoiceStatus } from "@/mocks/types";
 
+export const useUsers = () => useQuery({ queryKey: ["users"], queryFn: () => api.getUsers() });
 export const useCustomers = () => useQuery({ queryKey: ["customers"], queryFn: () => api.getCustomers() });
 export const useCustomer = (id: string) => useQuery({ queryKey: ["customer", id], queryFn: () => api.getCustomer(id) });
 export const useCarriers = () => useQuery({ queryKey: ["carriers"], queryFn: () => api.getCarriers() });
@@ -26,6 +27,7 @@ export const useMaintenance = () => useQuery({ queryKey: ["maintenance"], queryF
 export const useFuelLoads = () => useQuery({ queryKey: ["fuel"], queryFn: () => api.getFuelLoads() });
 export const useTires = () => useQuery({ queryKey: ["tires"], queryFn: () => api.getTires() });
 export const useTolls = () => useQuery({ queryKey: ["tolls"], queryFn: () => api.getTolls() });
+export const useAudit = () => useQuery({ queryKey: ["audit"], queryFn: () => api.getAudit() });
 export const useIncidents = () => useQuery({ queryKey: ["incidents"], queryFn: () => api.getIncidents() });
 export const useAlerts = () => useQuery({ queryKey: ["alerts"], queryFn: () => api.getAlerts() });
 export const useKpis = () => useQuery({ queryKey: ["kpis"], queryFn: () => api.getKpis() });

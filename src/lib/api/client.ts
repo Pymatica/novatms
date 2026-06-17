@@ -5,6 +5,7 @@ import { customers } from "@/mocks/customers";
 import { carriers } from "@/mocks/carriers";
 import { rates } from "@/mocks/rates";
 import { contracts } from "@/mocks/contracts";
+import { auditEntries } from "@/mocks/audit";
 import { vehicles } from "@/mocks/vehicles";
 import { drivers } from "@/mocks/drivers";
 import { orders } from "@/mocks/orders";
@@ -68,6 +69,8 @@ export const api = {
   async getFuelLoads() { await delay(); return fuelLoads; },
   async getTires() { await delay(); return tireRecords; },
   async getTolls() { await delay(); return tollPassages; },
+
+  async getAudit() { await delay(); return auditEntries; },
 
   async getIncidents() { await delay(); return incidents; },
   async getAlerts() { await delay(); return alerts; },

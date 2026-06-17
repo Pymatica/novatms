@@ -70,6 +70,13 @@ describe("mock api", () => {
     expect(await api.getContract("nope")).toBeNull();
   });
 
+  it("getAudit returns audit log entries", async () => {
+    const res = await api.getAudit();
+    expect(res.length).toBe(30);
+    expect(res[0]).toHaveProperty("user");
+    expect(res[0]).toHaveProperty("timestamp");
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);

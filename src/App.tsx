@@ -28,6 +28,10 @@ import { MaintenancePage } from "@/features/fleet-ops/maintenance-page";
 import { FuelPage } from "@/features/fleet-ops/fuel-page";
 import { TiresPage } from "@/features/fleet-ops/tires-page";
 import { TollsPage } from "@/features/fleet-ops/tolls-page";
+import { ReportsPage } from "@/features/reports/reports-page";
+import { SettingsPage } from "@/features/settings/settings-page";
+import { SecurityPage } from "@/features/security/security-page";
+import { AuditPage } from "@/features/audit/audit-page";
 
 export default function App() {
   return (
@@ -61,6 +65,10 @@ export default function App() {
           <Route path="fuel" element={<FuelPage />} />
           <Route path="tires" element={<TiresPage />} />
           <Route path="tolls" element={<TollsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="security" element={<SecurityPage />} />
+          <Route path="audit" element={<AuditPage />} />
         </Route>
       </Route>
     </Routes>
