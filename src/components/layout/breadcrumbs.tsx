@@ -8,6 +8,7 @@ const LABELS: Record<string, string> = {
   invoices: "Facturación",
   maintenance: "Mantenimiento", fuel: "Combustible", tires: "Neumáticos", tolls: "Peajes",
   incidents: "Incidencias", carriers: "Transportistas",
+  rates: "Tarifas", contracts: "Contratos",
 };
 
 export function Breadcrumbs() {

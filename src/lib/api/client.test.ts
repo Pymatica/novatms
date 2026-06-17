@@ -62,6 +62,14 @@ describe("mock api", () => {
     expect(await api.getCarrier("nope")).toBeNull();
   });
 
+  it("getRates and getContracts return seeded data resolvable by id", async () => {
+    expect((await api.getRates())[0].code).toMatch(/^TAR-/);
+    expect((await api.getRate("rt1"))?.id).toBe("rt1");
+    expect((await api.getContracts())[0].code).toMatch(/^CON-2026-/);
+    expect((await api.getContract("ct1"))?.rateIds.length).toBeGreaterThan(0);
+    expect(await api.getContract("nope")).toBeNull();
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);

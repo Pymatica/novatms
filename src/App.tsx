@@ -18,6 +18,10 @@ import { DriverDetailPage } from "@/features/drivers/driver-detail-page";
 import { InvoicesListPage } from "@/features/invoices/invoices-list-page";
 import { InvoiceDetailPage } from "@/features/invoices/invoice-detail-page";
 import { IncidentsPage } from "@/features/incidents/incidents-page";
+import { RatesListPage } from "@/features/rates/rates-list-page";
+import { RateDetailPage } from "@/features/rates/rate-detail-page";
+import { ContractsListPage } from "@/features/contracts/contracts-list-page";
+import { ContractDetailPage } from "@/features/contracts/contract-detail-page";
 import { CarriersListPage } from "@/features/carriers/carriers-list-page";
 import { CarrierDetailPage } from "@/features/carriers/carrier-detail-page";
 import { MaintenancePage } from "@/features/fleet-ops/maintenance-page";
@@ -47,6 +51,10 @@ export default function App() {
           <Route path="invoices" element={<InvoicesListPage />} />
           <Route path="invoices/:id" element={<InvoiceDetailPage />} />
           <Route path="incidents" element={<IncidentsPage />} />
+          <Route path="rates" element={<RatesListPage />} />
+          <Route path="rates/:id" element={<RateDetailPage />} />
+          <Route path="contracts" element={<ContractsListPage />} />
+          <Route path="contracts/:id" element={<ContractDetailPage />} />
           <Route path="carriers" element={<CarriersListPage />} />
           <Route path="carriers/:id" element={<CarrierDetailPage />} />
           <Route path="maintenance" element={<MaintenancePage />} />

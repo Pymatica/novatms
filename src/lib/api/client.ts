@@ -3,6 +3,8 @@ import { company } from "@/mocks/company";
 import { users } from "@/mocks/users";
 import { customers } from "@/mocks/customers";
 import { carriers } from "@/mocks/carriers";
+import { rates } from "@/mocks/rates";
+import { contracts } from "@/mocks/contracts";
 import { vehicles } from "@/mocks/vehicles";
 import { drivers } from "@/mocks/drivers";
 import { orders } from "@/mocks/orders";
@@ -24,6 +26,11 @@ export const api = {
   async getCustomer(id: string) { await delay(); return customers.find((c) => c.id === id) ?? null; },
   async getCarriers() { await delay(); return carriers; },
   async getCarrier(id: string) { await delay(); return carriers.find((c) => c.id === id) ?? null; },
+
+  async getRates() { await delay(); return rates; },
+  async getRate(id: string) { await delay(); return rates.find((r) => r.id === id) ?? null; },
+  async getContracts() { await delay(); return contracts; },
+  async getContract(id: string) { await delay(); return contracts.find((c) => c.id === id) ?? null; },
 
   async getVehicles() { await delay(); return vehicles; },
   async getVehicle(id: string) { await delay(); return vehicles.find((v) => v.id === id) ?? null; },

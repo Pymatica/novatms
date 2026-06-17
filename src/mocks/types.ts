@@ -89,6 +89,18 @@ export interface TollPassage {
   id: string; vehicleId: string; plate: string; tollName: string; date: string; amount: number;
 }
 
+export interface Rate {
+  id: string; code: string; origin: string; destination: string;
+  vehicleType: string; pricePerKm: number; baseFee: number; minCharge: number;
+  validFrom: string; validTo: string; active: boolean;
+}
+
+export type ContractStatus = "vigente" | "por_vencer" | "vencido" | "borrador";
+export interface Contract {
+  id: string; code: string; partyType: "cliente" | "transportista"; partyId: string; partyName: string;
+  startDate: string; endDate: string; status: ContractStatus; annualValue: number; rateIds: string[];
+}
+
 export interface Kpi { id: string; label: string; value: number; unit: string; trend: number; target?: number; }
 export interface Alert { id: string; severity: IncidentSeverity; message: string; createdAt: string; }
 export interface GeoRoute { id: string; name: string; path: [number, number][]; }

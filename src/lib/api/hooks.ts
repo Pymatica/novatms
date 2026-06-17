@@ -6,6 +6,10 @@ export const useCustomers = () => useQuery({ queryKey: ["customers"], queryFn: (
 export const useCustomer = (id: string) => useQuery({ queryKey: ["customer", id], queryFn: () => api.getCustomer(id) });
 export const useCarriers = () => useQuery({ queryKey: ["carriers"], queryFn: () => api.getCarriers() });
 export const useCarrier = (id: string) => useQuery({ queryKey: ["carrier", id], queryFn: () => api.getCarrier(id) });
+export const useRates = () => useQuery({ queryKey: ["rates"], queryFn: () => api.getRates() });
+export const useRate = (id: string) => useQuery({ queryKey: ["rate", id], queryFn: () => api.getRate(id) });
+export const useContracts = () => useQuery({ queryKey: ["contracts"], queryFn: () => api.getContracts() });
+export const useContract = (id: string) => useQuery({ queryKey: ["contract", id], queryFn: () => api.getContract(id) });
 export const useVehicles = () => useQuery({ queryKey: ["vehicles"], queryFn: () => api.getVehicles() });
 export const useVehicle = (id: string) => useQuery({ queryKey: ["vehicle", id], queryFn: () => api.getVehicle(id) });
 export const useDrivers = () => useQuery({ queryKey: ["drivers"], queryFn: () => api.getDrivers() });
