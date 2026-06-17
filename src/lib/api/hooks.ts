@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type CreateOrderInput } from "./client";
-import type { OrderStatus, InvoiceStatus } from "@/mocks/types";
+import type { OrderStatus, TripStatus, InvoiceStatus, IncidentSeverity } from "@/mocks/types";
 
 export const useUsers = () => useQuery({ queryKey: ["users"], queryFn: () => api.getUsers() });
 export const useCustomers = () => useQuery({ queryKey: ["customers"], queryFn: () => api.getCustomers() });
@@ -49,8 +49,48 @@ export const useAssignOrder = () => {
     },
   });
 };
-export const useTrips = () => useQuery({ queryKey: ["trips"], queryFn: () => api.getTrips() });
+export const useTrips = (filter?: { status?: TripStatus; q?: string }) =>
+  useQuery({ queryKey: ["trips", filter], queryFn: () => api.getTrips(filter) });
 export const useTrip = (id: string) => useQuery({ queryKey: ["trip", id], queryFn: () => api.getTrip(id) });
+
+export const useUpdateTripStatus = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: TripStatus }) => api.updateTripStatus(id, status),
+    onSuccess: (trip) => {
+      qc.invalidateQueries({ queryKey: ["trips"] });
+      qc.setQueryData(["trip", trip.id], trip);
+    },
+  });
+};
+
+export const useUpdateTripProgress = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, progress }: { id: string; progress: number }) => api.updateTripProgress(id, progress),
+    onSuccess: (trip) => { qc.setQueryData(["trip", trip.id], trip); },
+  });
+};
+
+export const useAddTripNote = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, author, text }: { id: string; author: string; text: string }) => api.addTripNote(id, author, text),
+    onSuccess: (trip) => { qc.setQueryData(["trip", trip.id], trip); },
+  });
+};
+
+export const useReportTripIncident = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, type, severity, description }: { id: string; type: string; severity: IncidentSeverity; description: string }) =>
+      api.reportTripIncident(id, type, severity, description),
+    onSuccess: (trip) => {
+      qc.invalidateQueries({ queryKey: ["trips"] });
+      qc.setQueryData(["trip", trip.id], trip);
+    },
+  });
+};
 export const useInvoices = (filter?: { status?: InvoiceStatus; q?: string }) =>
   useQuery({ queryKey: ["invoices", filter], queryFn: () => api.getInvoices(filter) });
 export const useInvoice = (id: string) => useQuery({ queryKey: ["invoice", id], queryFn: () => api.getInvoice(id) });

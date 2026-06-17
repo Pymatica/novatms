@@ -58,10 +58,22 @@ export interface Order {
 }
 
 export type TripStatus = "programado" | "en_curso" | "retrasado" | "completado";
+
+export interface TripNote {
+  id: string; timestamp: string; author: string; text: string;
+}
+
 export interface Trip {
   id: string; code: string; orderId: string; vehicleId: string; vehiclePlate: string;
   driverId: string; driverName: string; status: TripStatus; progress: number; // 0..100
   etaMinutes: number; routeId: string; stops: Stop[];
+  plannedAt: string;
+  startedAt?: string;
+  completedAt?: string;
+  distanceKm: number;
+  activityLog: ActivityEntry[];
+  notes: TripNote[];
+  incidentCount: number;
 }
 
 export interface GpsPosition { vehicleId: string; plate: string; lat: number; lng: number; speedKmh: number; tripId: string; }

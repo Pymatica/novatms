@@ -18,7 +18,7 @@ import { fuelLoads } from "@/mocks/fuel";
 import { tireRecords } from "@/mocks/tires";
 import { tollPassages } from "@/mocks/tolls";
 import { routes, positionAt } from "@/mocks/routes-geo";
-import type { GpsPosition, Order, OrderStatus, OrderCost, InvoiceStatus, Stop } from "@/mocks/types";
+import type { GpsPosition, Order, OrderStatus, OrderCost, InvoiceStatus, Stop, TripStatus, IncidentSeverity } from "@/mocks/types";
 
 const VALID_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   borrador: ["planificada", "cancelada"],
@@ -133,8 +133,78 @@ export const api = {
     return { ...order };
   },
 
-  async getTrips() { await delay(); return trips; },
+  async getTrips(filter?: { status?: TripStatus; q?: string }) {
+    await delay();
+    let res = trips;
+    if (filter?.status) res = res.filter((t) => t.status === filter.status);
+    if (filter?.q) {
+      const q = filter.q.toLowerCase();
+      res = res.filter((t) =>
+        t.code.toLowerCase().includes(q) ||
+        t.vehiclePlate.toLowerCase().includes(q) ||
+        t.driverName.toLowerCase().includes(q),
+      );
+    }
+    return res;
+  },
   async getTrip(id: string) { await delay(); return trips.find((t) => t.id === id) ?? null; },
+
+  async updateTripStatus(id: string, newStatus: TripStatus) {
+    await delay(400);
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) throw new Error("Viaje no encontrado");
+    const VALID: Record<TripStatus, TripStatus[]> = {
+      programado: ["en_curso"],
+      en_curso: ["retrasado", "completado"],
+      retrasado: ["en_curso", "completado"],
+      completado: [],
+    };
+    if (!VALID[trip.status].includes(newStatus))
+      throw new Error(`Transición inválida: ${trip.status} → ${newStatus}`);
+    const ACTION: Record<TripStatus, string> = {
+      programado: "Viaje programado", en_curso: "Viaje iniciado",
+      retrasado: "Marcado como retrasado", completado: "Viaje completado",
+    };
+    trip.status = newStatus;
+    if (newStatus === "en_curso" && !trip.startedAt) trip.startedAt = new Date().toISOString();
+    if (newStatus === "completado") { trip.completedAt = new Date().toISOString(); trip.progress = 100; trip.etaMinutes = 0; }
+    trip.activityLog.push({ id: `ta${Date.now()}`, timestamp: new Date().toISOString(), user: "Admin", action: ACTION[newStatus] });
+    return { ...trip };
+  },
+
+  async updateTripProgress(id: string, progress: number) {
+    await delay(150);
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) throw new Error("Viaje no encontrado");
+    trip.progress = Math.min(100, Math.max(0, Math.round(progress)));
+    const remaining = trip.distanceKm * (1 - trip.progress / 100);
+    trip.etaMinutes = trip.status === "completado" ? 0 : Math.round(remaining / 80 * 60);
+    return { ...trip };
+  },
+
+  async addTripNote(id: string, author: string, text: string) {
+    await delay(300);
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) throw new Error("Viaje no encontrado");
+    const note = { id: `tn${Date.now()}`, timestamp: new Date().toISOString(), author, text };
+    trip.notes.push(note);
+    trip.activityLog.push({ id: `ta${Date.now()}`, timestamp: new Date().toISOString(), user: author, action: `Nota: "${text.slice(0, 60)}${text.length > 60 ? "…" : ""}"` });
+    return { ...trip };
+  },
+
+  async reportTripIncident(id: string, type: string, severity: IncidentSeverity, description: string) {
+    await delay(400);
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) throw new Error("Viaje no encontrado");
+    incidents.push({ id: `inc${incidents.length + 1}`, tripId: id, type, severity, description, createdAt: new Date().toISOString(), resolved: false });
+    trip.incidentCount++;
+    trip.activityLog.push({ id: `ta${Date.now()}`, timestamp: new Date().toISOString(), user: "Admin", action: `Incidencia reportada: ${type} (${severity})` });
+    if ((severity === "alta" || severity === "critica") && trip.status === "en_curso") {
+      trip.status = "retrasado";
+      trip.activityLog.push({ id: `ta${Date.now() + 1}`, timestamp: new Date().toISOString(), user: "Sistema", action: "Estado cambiado a retrasado por incidencia crítica" });
+    }
+    return { ...trip };
+  },
 
   async getInvoices(filter?: { status?: InvoiceStatus; q?: string }) {
     await delay();
