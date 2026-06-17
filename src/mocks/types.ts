@@ -1,0 +1,64 @@
+export type Role = "super_admin" | "operador" | "planificador";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  branchId: string;
+}
+
+export interface Branch { id: string; name: string; city: string; }
+export interface Company { id: string; name: string; rut: string; branches: Branch[]; }
+
+export interface Customer {
+  id: string; name: string; rut: string; contact: string;
+  email: string; phone: string; city: string; activeOrders: number;
+}
+
+export type VehicleStatus = "disponible" | "en_ruta" | "mantenimiento";
+export interface Vehicle {
+  id: string; plate: string; type: string; brand: string; model: string;
+  year: number; status: VehicleStatus; capacityKg: number; branchId: string;
+}
+
+export interface Driver {
+  id: string; name: string; rut: string; license: string;
+  phone: string; status: "disponible" | "en_ruta" | "descanso"; branchId: string;
+}
+
+export type OrderStatus = "borrador" | "planificada" | "en_transito" | "entregada" | "cancelada";
+export interface Stop {
+  id: string; sequence: number; type: "origen" | "destino" | "intermedia";
+  address: string; city: string; lat: number; lng: number;
+  plannedAt: string; arrivedAt?: string;
+}
+export interface Cargo { description: string; weightKg: number; volumeM3: number; units: number; }
+export interface OrderDocument { id: string; name: string; type: string; uploadedAt: string; }
+export interface OrderCost { freight: number; tolls: number; fuel: number; other: number; total: number; }
+
+export interface Order {
+  id: string; code: string; customerId: string; customerName: string;
+  status: OrderStatus; createdAt: string; origin: string; destination: string;
+  stops: Stop[]; cargo: Cargo; documents: OrderDocument[]; cost: OrderCost;
+  branchId: string;
+}
+
+export type TripStatus = "programado" | "en_curso" | "retrasado" | "completado";
+export interface Trip {
+  id: string; code: string; orderId: string; vehicleId: string; vehiclePlate: string;
+  driverId: string; driverName: string; status: TripStatus; progress: number; // 0..100
+  etaMinutes: number; routeId: string; stops: Stop[];
+}
+
+export interface GpsPosition { vehicleId: string; plate: string; lat: number; lng: number; speedKmh: number; tripId: string; }
+
+export type IncidentSeverity = "baja" | "media" | "alta" | "critica";
+export interface Incident {
+  id: string; tripId: string; type: string; severity: IncidentSeverity;
+  description: string; createdAt: string; resolved: boolean;
+}
+
+export interface Kpi { id: string; label: string; value: number; unit: string; trend: number; target?: number; }
+export interface Alert { id: string; severity: IncidentSeverity; message: string; createdAt: string; }
+export interface GeoRoute { id: string; name: string; path: [number, number][]; }
