@@ -24,13 +24,34 @@ Contraseña: cualquiera (referencia: `Admin123*`). Es una demo: no hay autentica
 
 ## Módulos
 
+**Operaciones**
 - **Dashboard ejecutivo** — KPIs (OTIF, Fill Rate, coste/km…), gráficos, alertas, últimas órdenes.
 - **Órdenes** — lista con filtros + búsqueda; detalle con timeline, paradas, carga, documentos y costos.
 - **Viajes** — lista con progreso y ETA; detalle con paradas y mapa de ruta.
 - **Tracking GPS** — mapa Leaflet con vehículos que se mueven en vivo (mock).
 - **Torre de Control** — contadores de viajes, mapa en vivo e incidencias activas.
+- **Incidencias** — KPIs y filtros por severidad/estado; enlace al viaje.
 
-Tema claro/oscuro con toggle (persistente), sidebar colapsable, breadcrumbs.
+**Administración (maestros)**
+- **Clientes**, **Transportistas**, **Vehículos / Flota**, **Conductores** — lista + ficha, interconectados con órdenes y viajes.
+
+**Comercial**
+- **Tarifas** — tarifario por ruta/tipo de vehículo, con cálculo de ejemplo.
+- **Contratos** — acuerdos con cliente/transportista y sus tarifas asociadas.
+
+**Finanzas**
+- **Facturación** — facturas derivadas de órdenes entregadas (neto + IVA), con desglose.
+
+**Flota (operación)**
+- **Mantenimiento**, **Combustible**, **Neumáticos**, **Peajes** — registros con KPIs, enlazados al vehículo.
+
+**Sistema**
+- **Reportería / BI** — analítica gerencial (ingresos vs costos, OTIF, top clientes, costos por categoría, flota por sucursal).
+- **Configuración** — empresa, sucursales, apariencia, preferencias.
+- **Seguridad** — usuarios y matriz de permisos por rol.
+- **Auditoría** — historial de acciones con filtros.
+
+Tema claro/oscuro con toggle (persistente), sidebar colapsable con grupos, breadcrumbs.
 
 ## Arquitectura
 
