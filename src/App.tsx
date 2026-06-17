@@ -15,6 +15,8 @@ import { CustomersListPage } from "@/features/customers/customers-list-page";
 import { CustomerDetailPage } from "@/features/customers/customer-detail-page";
 import { DriversListPage } from "@/features/drivers/drivers-list-page";
 import { DriverDetailPage } from "@/features/drivers/driver-detail-page";
+import { InvoicesListPage } from "@/features/invoices/invoices-list-page";
+import { InvoiceDetailPage } from "@/features/invoices/invoice-detail-page";
 
 export default function App() {
   return (
@@ -35,6 +37,8 @@ export default function App() {
           <Route path="customers/:id" element={<CustomerDetailPage />} />
           <Route path="drivers" element={<DriversListPage />} />
           <Route path="drivers/:id" element={<DriverDetailPage />} />
+          <Route path="invoices" element={<InvoicesListPage />} />
+          <Route path="invoices/:id" element={<InvoiceDetailPage />} />
         </Route>
       </Route>
     </Routes>

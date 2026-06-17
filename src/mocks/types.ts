@@ -59,6 +59,13 @@ export interface Incident {
   description: string; createdAt: string; resolved: boolean;
 }
 
+export type InvoiceStatus = "pagada" | "pendiente" | "vencida";
+export interface Invoice {
+  id: string; code: string; orderId: string; orderCode: string;
+  customerId: string; customerName: string; issuedAt: string; dueDate: string;
+  status: InvoiceStatus; net: number; iva: number; total: number; branchId: string;
+}
+
 export interface Kpi { id: string; label: string; value: number; unit: string; trend: number; target?: number; }
 export interface Alert { id: string; severity: IncidentSeverity; message: string; createdAt: string; }
 export interface GeoRoute { id: string; name: string; path: [number, number][]; }

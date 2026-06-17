@@ -35,6 +35,20 @@ describe("mock api", () => {
     expect(await api.getDriver("nope")).toBeNull();
   });
 
+  it("getInvoices returns invoices and filters by status", async () => {
+    const all = await api.getInvoices();
+    expect(all.length).toBeGreaterThan(0);
+    expect(all[0].code).toMatch(/^FAC-2026-/);
+    expect(all[0].total).toBe(all[0].net + all[0].iva);
+    const paid = await api.getInvoices({ status: "pagada" });
+    expect(paid.every((inv) => inv.status === "pagada")).toBe(true);
+  });
+
+  it("getInvoice returns an invoice by id, null when missing", async () => {
+    expect((await api.getInvoice("f1"))?.id).toBe("f1");
+    expect(await api.getInvoice("nope")).toBeNull();
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);

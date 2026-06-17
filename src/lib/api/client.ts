@@ -8,8 +8,9 @@ import { orders } from "@/mocks/orders";
 import { trips } from "@/mocks/trips";
 import { incidents, alerts } from "@/mocks/incidents";
 import { kpis, deliveriesByDay, fleetStatus } from "@/mocks/kpis";
+import { invoices } from "@/mocks/invoices";
 import { routes, positionAt } from "@/mocks/routes-geo";
-import type { GpsPosition, OrderStatus } from "@/mocks/types";
+import type { GpsPosition, OrderStatus, InvoiceStatus } from "@/mocks/types";
 
 export const api = {
   async getCompany() { await delay(); return company; },
@@ -35,6 +36,18 @@ export const api = {
 
   async getTrips() { await delay(); return trips; },
   async getTrip(id: string) { await delay(); return trips.find((t) => t.id === id) ?? null; },
+
+  async getInvoices(filter?: { status?: InvoiceStatus; q?: string }) {
+    await delay();
+    let res = invoices;
+    if (filter?.status) res = res.filter((inv) => inv.status === filter.status);
+    if (filter?.q) {
+      const q = filter.q.toLowerCase();
+      res = res.filter((inv) => inv.code.toLowerCase().includes(q) || inv.customerName.toLowerCase().includes(q));
+    }
+    return res;
+  },
+  async getInvoice(id: string) { await delay(); return invoices.find((inv) => inv.id === id) ?? null; },
 
   async getIncidents() { await delay(); return incidents; },
   async getAlerts() { await delay(); return alerts; },
