@@ -9,6 +9,10 @@ import { trips } from "@/mocks/trips";
 import { incidents, alerts } from "@/mocks/incidents";
 import { kpis, deliveriesByDay, fleetStatus } from "@/mocks/kpis";
 import { invoices } from "@/mocks/invoices";
+import { maintenanceRecords } from "@/mocks/maintenance";
+import { fuelLoads } from "@/mocks/fuel";
+import { tireRecords } from "@/mocks/tires";
+import { tollPassages } from "@/mocks/tolls";
 import { routes, positionAt } from "@/mocks/routes-geo";
 import type { GpsPosition, OrderStatus, InvoiceStatus } from "@/mocks/types";
 
@@ -48,6 +52,11 @@ export const api = {
     return res;
   },
   async getInvoice(id: string) { await delay(); return invoices.find((inv) => inv.id === id) ?? null; },
+
+  async getMaintenance() { await delay(); return maintenanceRecords; },
+  async getFuelLoads() { await delay(); return fuelLoads; },
+  async getTires() { await delay(); return tireRecords; },
+  async getTolls() { await delay(); return tollPassages; },
 
   async getIncidents() { await delay(); return incidents; },
   async getAlerts() { await delay(); return alerts; },

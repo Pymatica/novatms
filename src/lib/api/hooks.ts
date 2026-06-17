@@ -16,6 +16,10 @@ export const useTrip = (id: string) => useQuery({ queryKey: ["trip", id], queryF
 export const useInvoices = (filter?: { status?: InvoiceStatus; q?: string }) =>
   useQuery({ queryKey: ["invoices", filter], queryFn: () => api.getInvoices(filter) });
 export const useInvoice = (id: string) => useQuery({ queryKey: ["invoice", id], queryFn: () => api.getInvoice(id) });
+export const useMaintenance = () => useQuery({ queryKey: ["maintenance"], queryFn: () => api.getMaintenance() });
+export const useFuelLoads = () => useQuery({ queryKey: ["fuel"], queryFn: () => api.getFuelLoads() });
+export const useTires = () => useQuery({ queryKey: ["tires"], queryFn: () => api.getTires() });
+export const useTolls = () => useQuery({ queryKey: ["tolls"], queryFn: () => api.getTolls() });
 export const useIncidents = () => useQuery({ queryKey: ["incidents"], queryFn: () => api.getIncidents() });
 export const useAlerts = () => useQuery({ queryKey: ["alerts"], queryFn: () => api.getAlerts() });
 export const useKpis = () => useQuery({ queryKey: ["kpis"], queryFn: () => api.getKpis() });

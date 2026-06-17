@@ -49,6 +49,13 @@ describe("mock api", () => {
     expect(await api.getInvoice("nope")).toBeNull();
   });
 
+  it("fleet ops endpoints return records tied to vehicles", async () => {
+    expect((await api.getMaintenance()).length).toBeGreaterThan(0);
+    expect((await api.getFuelLoads())[0].total).toBeGreaterThan(0);
+    expect((await api.getTires())[0]).toHaveProperty("treadMm");
+    expect((await api.getTolls())[0].plate).toBeTypeOf("string");
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);

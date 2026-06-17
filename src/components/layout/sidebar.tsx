@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, Building2, Users, Receipt, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, Building2, Users, Receipt, Wrench, Fuel, Disc, Coins, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +18,12 @@ const NAV = [
   ]},
   { group: "Finanzas", items: [
     { to: "/invoices", label: "Facturación", icon: Receipt, end: false },
+  ]},
+  { group: "Flota", items: [
+    { to: "/maintenance", label: "Mantenimiento", icon: Wrench, end: false },
+    { to: "/fuel", label: "Combustible", icon: Fuel, end: false },
+    { to: "/tires", label: "Neumáticos", icon: Disc, end: false },
+    { to: "/tolls", label: "Peajes", icon: Coins, end: false },
   ]},
 ];
 

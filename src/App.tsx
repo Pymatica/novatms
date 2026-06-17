@@ -17,6 +17,10 @@ import { DriversListPage } from "@/features/drivers/drivers-list-page";
 import { DriverDetailPage } from "@/features/drivers/driver-detail-page";
 import { InvoicesListPage } from "@/features/invoices/invoices-list-page";
 import { InvoiceDetailPage } from "@/features/invoices/invoice-detail-page";
+import { MaintenancePage } from "@/features/fleet-ops/maintenance-page";
+import { FuelPage } from "@/features/fleet-ops/fuel-page";
+import { TiresPage } from "@/features/fleet-ops/tires-page";
+import { TollsPage } from "@/features/fleet-ops/tolls-page";
 
 export default function App() {
   return (
@@ -39,6 +43,10 @@ export default function App() {
           <Route path="drivers/:id" element={<DriverDetailPage />} />
           <Route path="invoices" element={<InvoicesListPage />} />
           <Route path="invoices/:id" element={<InvoiceDetailPage />} />
+          <Route path="maintenance" element={<MaintenancePage />} />
+          <Route path="fuel" element={<FuelPage />} />
+          <Route path="tires" element={<TiresPage />} />
+          <Route path="tolls" element={<TollsPage />} />
         </Route>
       </Route>
     </Routes>

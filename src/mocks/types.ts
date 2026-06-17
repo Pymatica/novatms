@@ -66,6 +66,24 @@ export interface Invoice {
   status: InvoiceStatus; net: number; iva: number; total: number; branchId: string;
 }
 
+export type MaintenanceStatus = "programado" | "en_proceso" | "completado";
+export interface MaintenanceRecord {
+  id: string; vehicleId: string; plate: string; type: "preventivo" | "correctivo";
+  description: string; date: string; cost: number; status: MaintenanceStatus; odometerKm: number;
+}
+export interface FuelLoad {
+  id: string; vehicleId: string; plate: string; date: string;
+  liters: number; costPerLiter: number; total: number; station: string; odometerKm: number;
+}
+export type TireStatus = "ok" | "desgaste" | "cambiar";
+export interface TireRecord {
+  id: string; vehicleId: string; plate: string; position: string; brand: string;
+  installedAt: string; treadMm: number; status: TireStatus;
+}
+export interface TollPassage {
+  id: string; vehicleId: string; plate: string; tollName: string; date: string; amount: number;
+}
+
 export interface Kpi { id: string; label: string; value: number; unit: string; trend: number; target?: number; }
 export interface Alert { id: string; severity: IncidentSeverity; message: string; createdAt: string; }
 export interface GeoRoute { id: string; name: string; path: [number, number][]; }
