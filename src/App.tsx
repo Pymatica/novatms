@@ -9,6 +9,8 @@ import { TripsListPage } from "@/features/trips/trips-list-page";
 import { TripDetailPage } from "@/features/trips/trip-detail-page";
 import { TrackingPage } from "@/features/tracking/tracking-page";
 import { ControlTowerPage } from "@/features/control-tower/control-tower-page";
+import { VehiclesListPage } from "@/features/vehicles/vehicles-list-page";
+import { VehicleDetailPage } from "@/features/vehicles/vehicle-detail-page";
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
           <Route path="trips/:id" element={<TripDetailPage />} />
           <Route path="tracking" element={<TrackingPage />} />
           <Route path="control-tower" element={<ControlTowerPage />} />
+          <Route path="vehicles" element={<VehiclesListPage />} />
+          <Route path="vehicles/:id" element={<VehicleDetailPage />} />
         </Route>
       </Route>
     </Routes>

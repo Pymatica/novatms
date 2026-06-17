@@ -16,6 +16,7 @@ export const api = {
   async getUsers() { await delay(); return users; },
   async getCustomers() { await delay(); return customers; },
   async getVehicles() { await delay(); return vehicles; },
+  async getVehicle(id: string) { await delay(); return vehicles.find((v) => v.id === id) ?? null; },
   async getDrivers() { await delay(); return drivers; },
 
   async getOrders(filter?: { status?: OrderStatus; q?: string }) {

@@ -4,6 +4,7 @@ import type { OrderStatus } from "@/mocks/types";
 
 export const useCustomers = () => useQuery({ queryKey: ["customers"], queryFn: () => api.getCustomers() });
 export const useVehicles = () => useQuery({ queryKey: ["vehicles"], queryFn: () => api.getVehicles() });
+export const useVehicle = (id: string) => useQuery({ queryKey: ["vehicle", id], queryFn: () => api.getVehicle(id) });
 export const useDrivers = () => useQuery({ queryKey: ["drivers"], queryFn: () => api.getDrivers() });
 export const useOrders = (filter?: { status?: OrderStatus; q?: string }) =>
   useQuery({ queryKey: ["orders", filter], queryFn: () => api.getOrders(filter) });

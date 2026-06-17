@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 const LABELS: Record<string, string> = {
   "": "Dashboard", orders: "Órdenes", trips: "Viajes",
   tracking: "Tracking", "control-tower": "Torre de Control",
+  vehicles: "Vehículos",
 };
 
 export function Breadcrumbs() {

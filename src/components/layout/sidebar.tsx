@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +11,9 @@ const NAV = [
     { to: "/tracking", label: "Tracking", icon: MapPin, end: false },
   ]},
   { group: "Torre de Control", items: [{ to: "/control-tower", label: "Torre de Control", icon: Radar, end: false }] },
+  { group: "Administración", items: [
+    { to: "/vehicles", label: "Vehículos", icon: Container, end: false },
+  ]},
 ];
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {

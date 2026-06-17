@@ -18,6 +18,13 @@ describe("mock api", () => {
     expect(res.every((o) => o.status === "entregada")).toBe(true);
   });
 
+  it("getVehicle returns a single vehicle by id, null when missing", async () => {
+    const res = await api.getVehicle("v1");
+    expect(res?.id).toBe("v1");
+    expect(res?.plate).toBeTypeOf("string");
+    expect(await api.getVehicle("nope")).toBeNull();
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);
