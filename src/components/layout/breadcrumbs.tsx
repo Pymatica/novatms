@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 const LABELS: Record<string, string> = {
   "": "Dashboard", orders: "Órdenes", trips: "Viajes",
   tracking: "Tracking", "control-tower": "Torre de Control",
+  planning: "Planificación", optimization: "Optimización",
   vehicles: "Vehículos", customers: "Clientes", drivers: "Conductores",
   invoices: "Facturación",
   maintenance: "Mantenimiento", fuel: "Combustible", tires: "Neumáticos", tolls: "Peajes",

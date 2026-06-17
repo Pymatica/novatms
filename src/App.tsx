@@ -7,6 +7,8 @@ import { OrdersListPage } from "@/features/orders/orders-list-page";
 import { OrderDetailPage } from "@/features/orders/order-detail-page";
 import { TripsListPage } from "@/features/trips/trips-list-page";
 import { TripDetailPage } from "@/features/trips/trip-detail-page";
+import { PlanningPage } from "@/features/planning/planning-page";
+import { OptimizationPage } from "@/features/optimization/optimization-page";
 import { TrackingPage } from "@/features/tracking/tracking-page";
 import { ControlTowerPage } from "@/features/control-tower/control-tower-page";
 import { VehiclesListPage } from "@/features/vehicles/vehicles-list-page";
@@ -44,6 +46,8 @@ export default function App() {
           <Route path="orders/:id" element={<OrderDetailPage />} />
           <Route path="trips" element={<TripsListPage />} />
           <Route path="trips/:id" element={<TripDetailPage />} />
+          <Route path="planning" element={<PlanningPage />} />
+          <Route path="optimization" element={<OptimizationPage />} />
           <Route path="tracking" element={<TrackingPage />} />
           <Route path="control-tower" element={<ControlTowerPage />} />
           <Route path="vehicles" element={<VehiclesListPage />} />

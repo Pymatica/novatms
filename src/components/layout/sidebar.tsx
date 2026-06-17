@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, Building2, Users, Receipt, Wrench, Fuel, Disc, Coins, TriangleAlert, Building, Tags, ScrollText, BarChart3, Settings, ShieldCheck, History, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, Building2, Users, Receipt, Wrench, Fuel, Disc, Coins, TriangleAlert, Building, Tags, ScrollText, BarChart3, Settings, ShieldCheck, History, Waypoints, Zap, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -8,6 +8,8 @@ const NAV = [
   { group: "Operaciones", items: [
     { to: "/orders", label: "Órdenes", icon: Package, end: false },
     { to: "/trips", label: "Viajes", icon: Route, end: false },
+    { to: "/planning", label: "Planificación", icon: Waypoints, end: false },
+    { to: "/optimization", label: "Optimización", icon: Zap, end: false },
     { to: "/tracking", label: "Tracking", icon: MapPin, end: false },
     { to: "/incidents", label: "Incidencias", icon: TriangleAlert, end: false },
   ]},
