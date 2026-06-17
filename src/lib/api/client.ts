@@ -1,0 +1,51 @@
+import { delay } from "./delay";
+import { company } from "@/mocks/company";
+import { users } from "@/mocks/users";
+import { customers } from "@/mocks/customers";
+import { vehicles } from "@/mocks/vehicles";
+import { drivers } from "@/mocks/drivers";
+import { orders } from "@/mocks/orders";
+import { trips } from "@/mocks/trips";
+import { incidents, alerts } from "@/mocks/incidents";
+import { kpis, deliveriesByDay, fleetStatus } from "@/mocks/kpis";
+import { routes, positionAt } from "@/mocks/routes-geo";
+import type { GpsPosition, OrderStatus } from "@/mocks/types";
+
+export const api = {
+  async getCompany() { await delay(); return company; },
+  async getUsers() { await delay(); return users; },
+  async getCustomers() { await delay(); return customers; },
+  async getVehicles() { await delay(); return vehicles; },
+  async getDrivers() { await delay(); return drivers; },
+
+  async getOrders(filter?: { status?: OrderStatus; q?: string }) {
+    await delay();
+    let res = orders;
+    if (filter?.status) res = res.filter((o) => o.status === filter.status);
+    if (filter?.q) {
+      const q = filter.q.toLowerCase();
+      res = res.filter((o) => o.code.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q));
+    }
+    return res;
+  },
+  async getOrder(id: string) { await delay(); return orders.find((o) => o.id === id) ?? null; },
+
+  async getTrips() { await delay(); return trips; },
+  async getTrip(id: string) { await delay(); return trips.find((t) => t.id === id) ?? null; },
+
+  async getIncidents() { await delay(); return incidents; },
+  async getAlerts() { await delay(); return alerts; },
+  async getKpis() { await delay(); return kpis; },
+  async getDashboardCharts() { await delay(); return { deliveriesByDay, fleetStatus }; },
+
+  async getVehiclePositions(): Promise<GpsPosition[]> {
+    await delay();
+    return trips
+      .filter((t) => t.status === "en_curso" || t.status === "retrasado")
+      .map((t) => {
+        const route = routes.find((r) => r.id === t.routeId) ?? routes[0];
+        const [lat, lng] = positionAt(route, t.progress / 100);
+        return { vehicleId: t.vehicleId, plate: t.vehiclePlate, lat, lng, speedKmh: 60 + (t.progress % 30), tripId: t.id };
+      });
+  },
+};
