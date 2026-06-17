@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act, waitFor } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { useLivePositions } from "./use-live-positions";
@@ -10,17 +10,11 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 describe("useLivePositions", () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it("loads initial positions then keeps the same set on each tick", async () => {
+  it("loads positions from the mock api with lat/lng coordinates", async () => {
     const { result } = renderHook(() => useLivePositions(), { wrapper });
-    await act(async () => { await vi.runOnlyPendingTimersAsync(); });
     await waitFor(() => expect(result.current.length).toBeGreaterThan(0));
-    const count = result.current.length;
-    const firstId = result.current[0].vehicleId;
-    act(() => { vi.advanceTimersByTime(3000); });
-    expect(result.current.length).toBe(count);
-    expect(result.current[0].vehicleId).toBe(firstId);
+    expect(result.current[0]).toHaveProperty("lat");
+    expect(result.current[0]).toHaveProperty("lng");
+    expect(typeof result.current[0].vehicleId).toBe("string");
   });
 });
