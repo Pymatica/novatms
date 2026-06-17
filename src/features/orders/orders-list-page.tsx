@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useOrders } from "@/lib/api/hooks";
 import type { Order, OrderStatus } from "@/mocks/types";
@@ -32,7 +34,15 @@ export function OrdersListPage() {
 
   return (
     <div>
-      <PageHeader title="Órdenes de Transporte" subtitle="Gestión de órdenes y su ciclo de vida" />
+      <PageHeader
+        title="Órdenes de Transporte"
+        subtitle="Gestión de órdenes y su ciclo de vida"
+        action={
+          <Button onClick={() => navigate("/orders/new")}>
+            <Plus className="h-4 w-4 mr-1" />Nueva orden
+          </Button>
+        }
+      />
       <div className="flex flex-wrap gap-3 mb-4">
         <Input placeholder="Buscar por código o cliente…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
         <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus | "all")}>

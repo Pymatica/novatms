@@ -5,6 +5,7 @@ import { LoginPage } from "@/features/auth/login-page";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { OrdersListPage } from "@/features/orders/orders-list-page";
 import { OrderDetailPage } from "@/features/orders/order-detail-page";
+import { OrderNewPage } from "@/features/orders/order-new-page";
 import { TripsListPage } from "@/features/trips/trips-list-page";
 import { TripDetailPage } from "@/features/trips/trip-detail-page";
 import { PlanningPage } from "@/features/planning/planning-page";
@@ -43,6 +44,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<DashboardPage />} />
           <Route path="orders" element={<OrdersListPage />} />
+          <Route path="orders/new" element={<OrderNewPage />} />
           <Route path="orders/:id" element={<OrderDetailPage />} />
           <Route path="trips" element={<TripsListPage />} />
           <Route path="trips/:id" element={<TripDetailPage />} />

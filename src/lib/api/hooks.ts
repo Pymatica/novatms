@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { api } from "./client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, type CreateOrderInput } from "./client";
 import type { OrderStatus, InvoiceStatus } from "@/mocks/types";
 
 export const useUsers = () => useQuery({ queryKey: ["users"], queryFn: () => api.getUsers() });
@@ -18,6 +18,37 @@ export const useDriver = (id: string) => useQuery({ queryKey: ["driver", id], qu
 export const useOrders = (filter?: { status?: OrderStatus; q?: string }) =>
   useQuery({ queryKey: ["orders", filter], queryFn: () => api.getOrders(filter) });
 export const useOrder = (id: string) => useQuery({ queryKey: ["order", id], queryFn: () => api.getOrder(id) });
+
+export const useCreateOrder = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateOrderInput) => api.createOrder(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders"] }),
+  });
+};
+
+export const useUpdateOrderStatus = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) => api.updateOrderStatus(id, status),
+    onSuccess: (order) => {
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.setQueryData(["order", order.id], order);
+    },
+  });
+};
+
+export const useAssignOrder = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, vehicleId, driverId }: { id: string; vehicleId: string; driverId: string }) =>
+      api.assignOrder(id, vehicleId, driverId),
+    onSuccess: (order) => {
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.setQueryData(["order", order.id], order);
+    },
+  });
+};
 export const useTrips = () => useQuery({ queryKey: ["trips"], queryFn: () => api.getTrips() });
 export const useTrip = (id: string) => useQuery({ queryKey: ["trip", id], queryFn: () => api.getTrip(id) });
 export const useInvoices = (filter?: { status?: InvoiceStatus; q?: string }) =>

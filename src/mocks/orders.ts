@@ -1,9 +1,16 @@
-import type { Order, OrderStatus, Stop } from "./types";
+import type { Order, OrderStatus, Stop, ActivityEntry } from "./types";
 import { customers } from "./customers";
 import { routes } from "./routes-geo";
 
 const orderStatuses: OrderStatus[] = ["borrador","planificada","en_transito","entregada","cancelada"];
 const cities = ["Santiago","Valparaíso","Concepción","La Serena","Temuco","Rancagua"];
+
+// Assignment pool — only filled for planificada/en_transito/entregada
+const ASSIGNED = [
+  { vehicleId: "v1", vehiclePlate: "BJKZ-14", driverId: "d1", driverName: "Carlos Muñoz" },
+  { vehicleId: "v2", vehiclePlate: "CDLW-23", driverId: "d2", driverName: "Roberto Silva" },
+  { vehicleId: "v3", vehiclePlate: "FPQT-87", driverId: "d3", driverName: "Miguel Vargas" },
+];
 
 function makeStops(routeIdx: number): Stop[] {
   const route = routes[routeIdx % routes.length];
@@ -15,6 +22,22 @@ function makeStops(routeIdx: number): Stop[] {
   ];
 }
 
+function makeActivityLog(status: OrderStatus, createdAt: string): ActivityEntry[] {
+  const log: ActivityEntry[] = [
+    { id: "a0", timestamp: createdAt, user: "Admin", action: "Orden creada" },
+  ];
+  if (status === "cancelada") {
+    log.push({ id: "a1", timestamp: createdAt, user: "Operador", action: "Estado cambiado a cancelada" });
+  } else {
+    const steps: OrderStatus[] = ["planificada","en_transito","entregada"];
+    const idx = steps.indexOf(status);
+    for (let i = 0; i <= idx; i++) {
+      log.push({ id: `a${i + 1}`, timestamp: createdAt, user: "Operador", action: `Estado cambiado a ${steps[i]}` });
+    }
+  }
+  return log;
+}
+
 export const orders: Order[] = Array.from({ length: 50 }, (_, i) => {
   const cust = customers[i % customers.length];
   const status = orderStatuses[i % orderStatuses.length];
@@ -23,11 +46,21 @@ export const orders: Order[] = Array.from({ length: 50 }, (_, i) => {
   const fuel = 80000 + (i % 6) * 15000;
   const other = 5000 * (i % 4);
   const stops = makeStops(i);
+  const createdAt = `2026-06-${String((i % 15) + 1).padStart(2, "0")}T10:00:00Z`;
+
+  const needsAssignment = status === "planificada" || status === "en_transito" || status === "entregada";
+  const assignment = needsAssignment ? ASSIGNED[i % ASSIGNED.length] : {};
+
   return {
-    id: `o${i + 1}`, code: `OT-2026-${String(i + 1).padStart(4, "0")}`,
-    customerId: cust.id, customerName: cust.name, status,
-    createdAt: `2026-06-${String((i % 15) + 1).padStart(2, "0")}T10:00:00Z`,
-    origin: stops[0].city, destination: stops[1].city, stops,
+    id: `o${i + 1}`,
+    code: `OT-2026-${String(i + 1).padStart(4, "0")}`,
+    customerId: cust.id,
+    customerName: cust.name,
+    status,
+    createdAt,
+    origin: stops[0].city,
+    destination: stops[1].city,
+    stops,
     cargo: { description: "Carga general paletizada", weightKg: 8000 + (i % 5) * 2000, volumeM3: 24 + (i % 6) * 4, units: 12 + (i % 8) },
     documents: [
       { id: "doc1", name: "Guía de despacho", type: "PDF", uploadedAt: "2026-06-15T09:00:00Z" },
@@ -35,5 +68,7 @@ export const orders: Order[] = Array.from({ length: 50 }, (_, i) => {
     ],
     cost: { freight, tolls, fuel, other, total: freight + tolls + fuel + other },
     branchId: `b${(i % 3) + 1}`,
+    ...assignment,
+    activityLog: makeActivityLog(status, createdAt),
   };
 });

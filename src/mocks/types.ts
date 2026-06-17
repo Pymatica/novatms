@@ -42,11 +42,19 @@ export interface Cargo { description: string; weightKg: number; volumeM3: number
 export interface OrderDocument { id: string; name: string; type: string; uploadedAt: string; }
 export interface OrderCost { freight: number; tolls: number; fuel: number; other: number; total: number; }
 
+export interface ActivityEntry {
+  id: string; timestamp: string; user: string; action: string;
+}
+
 export interface Order {
   id: string; code: string; customerId: string; customerName: string;
   status: OrderStatus; createdAt: string; origin: string; destination: string;
   stops: Stop[]; cargo: Cargo; documents: OrderDocument[]; cost: OrderCost;
   branchId: string;
+  assignedVehicleId?: string; assignedVehiclePlate?: string;
+  assignedDriverId?: string; assignedDriverName?: string;
+  tripId?: string;
+  activityLog: ActivityEntry[];
 }
 
 export type TripStatus = "programado" | "en_curso" | "retrasado" | "completado";
