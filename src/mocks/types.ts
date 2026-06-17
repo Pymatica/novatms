@@ -16,6 +16,11 @@ export interface Customer {
   email: string; phone: string; city: string; activeOrders: number;
 }
 
+export interface Carrier {
+  id: string; name: string; rut: string; contact: string; email: string;
+  phone: string; city: string; vehicles: number; rating: number;
+}
+
 export type VehicleStatus = "disponible" | "en_ruta" | "mantenimiento";
 export interface Vehicle {
   id: string; plate: string; type: string; brand: string; model: string;

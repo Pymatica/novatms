@@ -56,6 +56,12 @@ describe("mock api", () => {
     expect((await api.getTolls())[0].plate).toBeTypeOf("string");
   });
 
+  it("getCarriers returns carriers and getCarrier resolves by id", async () => {
+    expect((await api.getCarriers()).length).toBeGreaterThan(0);
+    expect((await api.getCarrier("ca1"))?.id).toBe("ca1");
+    expect(await api.getCarrier("nope")).toBeNull();
+  });
+
   it("getVehiclePositions returns one position per in-progress trip", async () => {
     const res = await api.getVehiclePositions();
     expect(res.length).toBeGreaterThan(0);

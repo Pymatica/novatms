@@ -2,6 +2,7 @@ import { delay } from "./delay";
 import { company } from "@/mocks/company";
 import { users } from "@/mocks/users";
 import { customers } from "@/mocks/customers";
+import { carriers } from "@/mocks/carriers";
 import { vehicles } from "@/mocks/vehicles";
 import { drivers } from "@/mocks/drivers";
 import { orders } from "@/mocks/orders";
@@ -21,6 +22,9 @@ export const api = {
   async getUsers() { await delay(); return users; },
   async getCustomers() { await delay(); return customers; },
   async getCustomer(id: string) { await delay(); return customers.find((c) => c.id === id) ?? null; },
+  async getCarriers() { await delay(); return carriers; },
+  async getCarrier(id: string) { await delay(); return carriers.find((c) => c.id === id) ?? null; },
+
   async getVehicles() { await delay(); return vehicles; },
   async getVehicle(id: string) { await delay(); return vehicles.find((v) => v.id === id) ?? null; },
   async getDrivers() { await delay(); return drivers; },
