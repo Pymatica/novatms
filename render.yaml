@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: novatms-web
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL          # the deployed API URL, e.g. https://novatms-api.onrender.com
+        sync: false
+    routes:
+      # SPA fallback: every path serves index.html so client-side routes (e.g. /trips/t3) work.
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -34,7 +34,7 @@ export function TollsPage() {
         <Stat label="Monto promedio" value={fmt(stats.prom)} />
       </div>
       <DataTable columns={cols} rows={passages} onRowClick={(p) => navigate(`/vehicles/${p.vehicleId}`)}
-        empty={isLoading ? "Cargando…" : "Sin registros"} />
+        empty={isLoading ? "Cargando…" : "Sin registros"} pageSize={10} noun="registros" />
     </div>
   );
 }

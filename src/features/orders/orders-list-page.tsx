@@ -11,9 +11,11 @@ import { useOrders } from "@/lib/api/hooks";
 import type { Order, OrderStatus } from "@/mocks/types";
 
 const STATUSES: { value: OrderStatus | "all"; label: string }[] = [
-  { value: "all", label: "Todos los estados" },
-  { value: "borrador", label: "Borrador" }, { value: "planificada", label: "Planificada" },
-  { value: "en_transito", label: "En tránsito" }, { value: "entregada", label: "Entregada" },
+  { value: "all",       label: "Todos los estados" },
+  { value: "pendiente", label: "Pendiente" },
+  { value: "asignada",  label: "Asignada" },
+  { value: "en_curso",  label: "En curso" },
+  { value: "entregada", label: "Entregada" },
   { value: "cancelada", label: "Cancelada" },
 ];
 
@@ -51,7 +53,7 @@ export function OrdersListPage() {
         </Select>
       </div>
       <DataTable columns={cols} rows={orders} onRowClick={(o) => navigate(`/orders/${o.id}`)}
-        empty={isLoading ? "Cargando…" : "Sin órdenes"} />
+        empty={isLoading ? "Cargando…" : "Sin órdenes"} pageSize={10} noun="órdenes" />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { VehiclesListPage } from "@/features/vehicles/vehicles-list-page";
 import { VehicleDetailPage } from "@/features/vehicles/vehicle-detail-page";
 import { CustomersListPage } from "@/features/customers/customers-list-page";
 import { CustomerDetailPage } from "@/features/customers/customer-detail-page";
+import { CustomerNewPage } from "@/features/customers/customer-new-page";
 import { DriversListPage } from "@/features/drivers/drivers-list-page";
 import { DriverDetailPage } from "@/features/drivers/driver-detail-page";
 import { InvoicesListPage } from "@/features/invoices/invoices-list-page";
@@ -27,14 +28,17 @@ import { ContractsListPage } from "@/features/contracts/contracts-list-page";
 import { ContractDetailPage } from "@/features/contracts/contract-detail-page";
 import { CarriersListPage } from "@/features/carriers/carriers-list-page";
 import { CarrierDetailPage } from "@/features/carriers/carrier-detail-page";
+import { TenderingPage } from "@/features/tendering/tendering-page";
 import { MaintenancePage } from "@/features/fleet-ops/maintenance-page";
 import { FuelPage } from "@/features/fleet-ops/fuel-page";
 import { TiresPage } from "@/features/fleet-ops/tires-page";
 import { TollsPage } from "@/features/fleet-ops/tolls-page";
+import { LiquidationsListPage } from "@/features/liquidations/liquidations-list-page";
 import { ReportsPage } from "@/features/reports/reports-page";
 import { SettingsPage } from "@/features/settings/settings-page";
 import { SecurityPage } from "@/features/security/security-page";
 import { AuditPage } from "@/features/audit/audit-page";
+import { NotFoundPage } from "@/features/not-found-page";
 
 export default function App() {
   return (
@@ -49,17 +53,20 @@ export default function App() {
           <Route path="trips" element={<TripsListPage />} />
           <Route path="trips/:id" element={<TripDetailPage />} />
           <Route path="planning" element={<PlanningPage />} />
+          <Route path="tendering" element={<TenderingPage />} />
           <Route path="optimization" element={<OptimizationPage />} />
           <Route path="tracking" element={<TrackingPage />} />
           <Route path="control-tower" element={<ControlTowerPage />} />
           <Route path="vehicles" element={<VehiclesListPage />} />
           <Route path="vehicles/:id" element={<VehicleDetailPage />} />
           <Route path="customers" element={<CustomersListPage />} />
+          <Route path="customers/new" element={<CustomerNewPage />} />
           <Route path="customers/:id" element={<CustomerDetailPage />} />
           <Route path="drivers" element={<DriversListPage />} />
           <Route path="drivers/:id" element={<DriverDetailPage />} />
           <Route path="invoices" element={<InvoicesListPage />} />
           <Route path="invoices/:id" element={<InvoiceDetailPage />} />
+          <Route path="liquidations" element={<LiquidationsListPage />} />
           <Route path="incidents" element={<IncidentsPage />} />
           <Route path="rates" element={<RatesListPage />} />
           <Route path="rates/:id" element={<RateDetailPage />} />
@@ -75,6 +82,7 @@ export default function App() {
           <Route path="settings" element={<SettingsPage />} />
           <Route path="security" element={<SecurityPage />} />
           <Route path="audit" element={<AuditPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
     </Routes>

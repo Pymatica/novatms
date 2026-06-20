@@ -7,16 +7,17 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { Card } from "@/components/ui/card";
 import { AlertTriangle } from "lucide-react";
-import { useKpis, useDashboardCharts, useAlerts, useOrders } from "@/lib/api/hooks";
+import { useDashboard, useOrders } from "@/lib/api/hooks";
 import type { Order } from "@/mocks/types";
 
 const PIE_COLORS = ["#f59e0b", "#22c55e", "#ef4444"];
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const { data: kpis = [] } = useKpis();
-  const { data: charts } = useDashboardCharts();
-  const { data: alerts = [] } = useAlerts();
+  const { data: dashboard } = useDashboard();
+  const kpis   = dashboard?.kpis ?? [];
+  const charts = dashboard ? { deliveriesByDay: dashboard.deliveriesByDay, fleetStatus: dashboard.fleetStatus } : undefined;
+  const alerts = dashboard?.alerts ?? [];
   const { data: orders = [] } = useOrders();
 
   const cols: Column<Order>[] = [

@@ -53,7 +53,7 @@ export function TiresPage() {
         </Select>
       </div>
       <DataTable columns={cols} rows={rows} onRowClick={(r) => navigate(`/vehicles/${r.vehicleId}`)}
-        empty={isLoading ? "Cargando…" : "Sin registros"} />
+        empty={isLoading ? "Cargando…" : "Sin registros"} pageSize={10} noun="registros" />
     </div>
   );
 }

@@ -12,11 +12,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useOrder, useUpdateOrderStatus, useAssignOrder, useVehicles, useDrivers } from "@/lib/api/hooks";
 import type { OrderStatus } from "@/mocks/types";
 
-const TIMELINE: OrderStatus[] = ["borrador", "planificada", "en_transito", "entregada"];
+const TIMELINE: OrderStatus[] = ["pendiente", "asignada", "en_curso", "entregada"];
 
 const TIMELINE_LABELS: Record<string, string> = {
-  borrador: "Borrador", planificada: "Planificada",
-  en_transito: "En tránsito", entregada: "Entregada",
+  pendiente: "Pendiente", asignada: "Asignada",
+  en_curso: "En curso", entregada: "Entregada",
 };
 
 export function OrderDetailPage() {
@@ -42,7 +42,7 @@ export function OrderDetailPage() {
   const availableVehicles = vehicles.filter((v) => v.status === "disponible");
   const availableDrivers = drivers.filter((d) => d.status === "disponible");
 
-  const canAssign = order.status === "planificada" && !order.assignedVehicleId;
+  const canAssign = order.status === "pendiente" && !order.assignedVehicleId;
   const canConfirmAssign = canAssign && vehicleId && driverId;
 
   const transition = async (newStatus: OrderStatus, successMsg: string) => {
@@ -102,19 +102,19 @@ export function OrderDetailPage() {
         <Card className="p-4 mb-4">
           <h3 className="font-semibold text-sm mb-3">Acciones</h3>
           <div className="flex flex-wrap gap-2">
-            {order.status === "borrador" && (
-              <Button onClick={() => transition("planificada", "Orden confirmada como planificada")} disabled={isBusy}>
+            {order.status === "pendiente" && (
+              <Button onClick={() => transition("asignada", "Orden asignada")} disabled={isBusy || !order.assignedVehicleId}>
                 {isBusy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-1" />}
-                Confirmar orden
+                Confirmar asignación
               </Button>
             )}
-            {order.status === "planificada" && (
-              <Button onClick={() => transition("en_transito", "Despacho iniciado")} disabled={isBusy}>
+            {order.status === "asignada" && (
+              <Button onClick={() => transition("en_curso", "Despacho iniciado")} disabled={isBusy}>
                 {isBusy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Play className="h-4 w-4 mr-1" />}
                 Iniciar despacho
               </Button>
             )}
-            {order.status === "en_transito" && (
+            {order.status === "en_curso" && (
               <Button onClick={() => transition("entregada", "¡Entrega confirmada!")} disabled={isBusy}>
                 {isBusy ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <CheckCircle className="h-4 w-4 mr-1" />}
                 Confirmar entrega
@@ -141,10 +141,14 @@ export function OrderDetailPage() {
                 <p className="text-xs text-muted-foreground">Conductor</p>
                 <p className="font-medium">{order.assignedDriverName}</p>
               </div>
-              {order.tripId && (
+              {order.tripIds.length > 0 && (
                 <div>
-                  <p className="text-xs text-muted-foreground">Viaje</p>
-                  <Link to={`/trips/${order.tripId}`} className="font-medium text-primary hover:underline">{order.tripId}</Link>
+                  <p className="text-xs text-muted-foreground">Viaje{order.tripIds.length > 1 ? "s" : ""}</p>
+                  <div className="flex flex-col gap-0.5">
+                    {order.tripIds.map((tid) => (
+                      <Link key={tid} to={`/trips/${tid}`} className="font-medium text-primary hover:underline text-sm">{tid}</Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

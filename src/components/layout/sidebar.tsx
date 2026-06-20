@@ -1,7 +1,9 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, Building2, Users, Receipt, Wrench, Fuel, Disc, Coins, TriangleAlert, Building, Tags, ScrollText, BarChart3, Settings, ShieldCheck, History, Waypoints, Zap, ChevronLeft } from "lucide-react";
+import { LayoutDashboard, Package, Route, MapPin, Radar, Truck, Container, Building2, Users, Receipt, Wrench, Fuel, Disc, Coins, TriangleAlert, Building, Tags, ScrollText, BarChart3, Settings, ShieldCheck, History, Waypoints, Zap, ChevronLeft, Banknote, Gavel } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/auth-context";
+import { canAccess } from "@/lib/auth/access";
 
 const NAV = [
   { group: "Principal", items: [{ to: "/", label: "Dashboard", icon: LayoutDashboard, end: true }] },
@@ -9,6 +11,7 @@ const NAV = [
     { to: "/orders", label: "Órdenes", icon: Package, end: false },
     { to: "/trips", label: "Viajes", icon: Route, end: false },
     { to: "/planning", label: "Planificación", icon: Waypoints, end: false },
+    { to: "/tendering", label: "Licitaciones", icon: Gavel, end: false },
     { to: "/optimization", label: "Optimización", icon: Zap, end: false },
     { to: "/tracking", label: "Tracking", icon: MapPin, end: false },
     { to: "/incidents", label: "Incidencias", icon: TriangleAlert, end: false },
@@ -25,7 +28,8 @@ const NAV = [
     { to: "/contracts", label: "Contratos", icon: ScrollText, end: false },
   ]},
   { group: "Finanzas", items: [
-    { to: "/invoices", label: "Facturación", icon: Receipt, end: false },
+    { to: "/invoices",      label: "Facturación",    icon: Receipt,   end: false },
+    { to: "/liquidations",  label: "Liquidaciones",  icon: Banknote,  end: false },
   ]},
   { group: "Flota", items: [
     { to: "/maintenance", label: "Mantenimiento", icon: Wrench, end: false },
@@ -42,6 +46,13 @@ const NAV = [
 ];
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const { user } = useAuth();
+  const role = user?.role;
+  // Filtra items y grupos vacíos según el rol
+  const nav = NAV
+    .map((g) => ({ ...g, items: g.items.filter((it) => canAccess(role, it.to)) }))
+    .filter((g) => g.items.length > 0);
+
   return (
     <aside className={cn("flex flex-col border-r bg-card transition-all duration-200", collapsed ? "w-16" : "w-60")}>
       <div className="flex items-center gap-2 h-14 px-4 border-b">
@@ -49,7 +60,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         {!collapsed && <span className="font-bold">NovaTMS</span>}
       </div>
       <nav className="flex-1 overflow-y-auto py-4 space-y-4">
-        {NAV.map((g) => (
+        {nav.map((g) => (
           <div key={g.group}>
             {!collapsed && <p className="px-4 mb-1 text-xs font-medium uppercase text-muted-foreground">{g.group}</p>}
             {g.items.map((it) => (

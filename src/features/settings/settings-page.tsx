@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/lib/theme/theme-provider";
-import { company } from "@/mocks/company";
+import { useCompany } from "@/lib/api/hooks";
 
 export function SettingsPage() {
   const { theme, toggle } = useTheme();
+  const { data: company } = useCompany();
   const [prefs, setPrefs] = useState({ alertas: true, emailDiario: false, modoCompacto: false });
   const togglePref = (k: keyof typeof prefs) => setPrefs((p) => ({ ...p, [k]: !p[k] }));
 
@@ -18,11 +19,11 @@ export function SettingsPage() {
       <div className="grid lg:grid-cols-2 gap-4">
         <Card className="p-4 space-y-2">
           <h3 className="font-semibold text-sm">Empresa</h3>
-          <Row label="Razón social" value={company.name} />
-          <Row label="RUT" value={company.rut} />
+          <Row label="Razón social" value={company?.name ?? "—"} />
+          <Row label="RUT" value={company?.rut ?? "—"} />
           <Separator />
           <h3 className="font-semibold text-sm pt-2">Sucursales</h3>
-          {company.branches.map((b) => (
+          {(company?.branches ?? []).map((b) => (
             <Row key={b.id} label={b.name} value={b.city} />
           ))}
         </Card>

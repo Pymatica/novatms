@@ -4,8 +4,8 @@ import { StatusBadge } from "./status-badge";
 
 describe("StatusBadge", () => {
   it("renders label for a known order status", () => {
-    render(<StatusBadge status="en_transito" />);
-    expect(screen.getByText("En tránsito")).toBeInTheDocument();
+    render(<StatusBadge status="pendiente" />);
+    expect(screen.getByText("Pendiente")).toBeInTheDocument();
   });
   it("falls back to the raw status when unknown", () => {
     render(<StatusBadge status="loquesea" />);

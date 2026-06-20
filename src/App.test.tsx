@@ -31,7 +31,8 @@ describe("App integration", () => {
   });
 
   it("renders the dashboard for an authenticated user", async () => {
-    localStorage.setItem("user", JSON.stringify({ id: "u1", name: "Ana Admin", email: "admin@tms.local", role: "super_admin", branchId: "b1" }));
+    localStorage.setItem("novatms_user", JSON.stringify({ id: "u1", name: "Ana Admin", email: "admin@novatms.cl", role: "admin" }));
+    localStorage.setItem("novatms_token", "fake-token");
     renderApp("/");
     await waitFor(() => expect(screen.getByText("Dashboard Ejecutivo")).toBeInTheDocument());
   });

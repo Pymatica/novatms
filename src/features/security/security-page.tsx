@@ -7,14 +7,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useUsers } from "@/lib/api/hooks";
 import type { User } from "@/mocks/types";
 
-const ROLE_LABEL: Record<string, string> = { super_admin: "Super Admin", operador: "Operador", planificador: "Planificador" };
+const ROLE_LABEL: Record<string, string> = { admin: "Administrador", operador: "Operador", planificador: "Planificador", finanzas: "Finanzas" };
 
-// Matriz de permisos (lectura/escritura) por rol y módulo.
-const MODULES = ["Órdenes", "Viajes", "Tarifas", "Facturación", "Flota", "Configuración"];
+// Matriz de permisos por rol y módulo (alineada con el RBAC del backend).
+const MODULES = ["Operación", "Planificación", "Flota", "Comercial", "Finanzas", "Reportes", "Auditoría"];
 const PERMISSIONS: Record<string, Record<string, "rw" | "r" | "-">> = {
-  super_admin: { "Órdenes": "rw", "Viajes": "rw", "Tarifas": "rw", "Facturación": "rw", "Flota": "rw", "Configuración": "rw" },
-  operador: { "Órdenes": "rw", "Viajes": "rw", "Tarifas": "r", "Facturación": "r", "Flota": "r", "Configuración": "-" },
-  planificador: { "Órdenes": "rw", "Viajes": "rw", "Tarifas": "r", "Facturación": "-", "Flota": "r", "Configuración": "-" },
+  admin:        { "Operación": "rw", "Planificación": "rw", "Flota": "rw", "Comercial": "rw", "Finanzas": "rw", "Reportes": "rw", "Auditoría": "rw" },
+  operador:     { "Operación": "rw", "Planificación": "-",  "Flota": "-",  "Comercial": "r",  "Finanzas": "-",  "Reportes": "-",  "Auditoría": "-" },
+  planificador: { "Operación": "r",  "Planificación": "rw", "Flota": "rw", "Comercial": "r",  "Finanzas": "-",  "Reportes": "-",  "Auditoría": "-" },
+  finanzas:     { "Operación": "-",  "Planificación": "-",  "Flota": "-",  "Comercial": "rw", "Finanzas": "rw", "Reportes": "rw", "Auditoría": "-" },
 };
 
 export function SecurityPage() {
@@ -23,7 +24,7 @@ export function SecurityPage() {
   const userCols: Column<User>[] = [
     { key: "name", header: "Usuario", render: (u) => <span className="font-medium">{u.name}</span> },
     { key: "email", header: "Email", render: (u) => <span className="text-muted-foreground">{u.email}</span> },
-    { key: "role", header: "Rol", render: (u) => <StatusBadge status={u.role === "super_admin" ? "alta" : u.role === "operador" ? "media" : "baja"} /> },
+    { key: "role", header: "Rol", render: (u) => <span className="text-sm font-medium">{ROLE_LABEL[u.role] ?? u.role}</span> },
   ];
 
   return (
@@ -32,7 +33,7 @@ export function SecurityPage() {
       <div className="grid lg:grid-cols-2 gap-4">
         <div>
           <h3 className="font-semibold text-sm mb-3">Usuarios</h3>
-          <DataTable columns={userCols} rows={users} />
+          <DataTable columns={userCols} rows={users} pageSize={10} noun="usuarios" />
         </div>
         <Card className="p-4">
           <h3 className="font-semibold text-sm mb-3">Matriz de permisos</h3>

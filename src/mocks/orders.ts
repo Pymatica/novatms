@@ -1,6 +1,7 @@
 import type { Order, OrderStatus, Stop, ActivityEntry } from "./types";
 import { customers } from "./customers";
 import { routes } from "./routes-geo";
+import { rates } from "./rates";
 
 const orderStatuses: OrderStatus[] = ["borrador","planificada","en_transito","entregada","cancelada"];
 const cities = ["Santiago","Valparaíso","Concepción","La Serena","Temuco","Rancagua"];
@@ -68,6 +69,8 @@ export const orders: Order[] = Array.from({ length: 50 }, (_, i) => {
     ],
     cost: { freight, tolls, fuel, other, total: freight + tolls + fuel + other },
     branchId: `b${(i % 3) + 1}`,
+    rateId: rates[i % rates.length].id,
+    tripIds: [],
     ...assignment,
     activityLog: makeActivityLog(status, createdAt),
   };

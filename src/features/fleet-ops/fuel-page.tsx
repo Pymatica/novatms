@@ -39,7 +39,7 @@ export function FuelPage() {
         <Stat label="Costo/litro prom." value={fmt(stats.prom)} />
       </div>
       <DataTable columns={cols} rows={loads} onRowClick={(l) => navigate(`/vehicles/${l.vehicleId}`)}
-        empty={isLoading ? "Cargando…" : "Sin registros"} />
+        empty={isLoading ? "Cargando…" : "Sin registros"} pageSize={10} noun="registros" />
     </div>
   );
 }

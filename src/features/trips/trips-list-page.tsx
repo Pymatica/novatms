@@ -92,6 +92,8 @@ export function TripsListPage() {
         rows={trips}
         onRowClick={(t) => navigate(`/trips/${t.id}`)}
         empty={isLoading ? "Cargando…" : "Sin viajes"}
+        pageSize={10}
+        noun="viajes"
       />
     </div>
   );

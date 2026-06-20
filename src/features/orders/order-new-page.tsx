@@ -11,9 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { useCustomers, useCreateOrder } from "@/lib/api/hooks";
-import { orderSchema, type OrderFormData, estimateCost, KNOWN_CITIES } from "./order-schema";
+import { useCustomers, useCreateOrder, useOrderQuote } from "@/lib/api/hooks";
+import { orderSchema, type OrderFormData, KNOWN_CITIES, CITY_COORDS } from "./order-schema";
+import { LocationPickerDialog } from "./location-picker-dialog";
 import { cn } from "@/lib/utils";
+
+const CHILE_CENTER: [number, number] = [-33.45, -71.0];
 
 const STEPS = [
   { label: "Cliente & Ruta", icon: MapPin },
@@ -27,6 +30,7 @@ const STEP2_FIELDS = ["cargoDescription", "weightKg", "volumeM3", "units"] as co
 export function OrderNewPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  const [picker, setPicker] = useState<null | "origin" | "destination">(null);
   const { data: customers = [] } = useCustomers();
   const createOrder = useCreateOrder();
 
@@ -42,11 +46,16 @@ export function OrderNewPage() {
   const watched = watch();
   const selectedCustomer = customers.find((c) => c.id === watched.customerId);
 
-  const costEstimate = useMemo(() => {
+  const quoteInput = useMemo(() => {
     const w = Number(watched.weightKg);
     if (!watched.originCity || !watched.destinationCity || !w || isNaN(w)) return null;
-    return estimateCost(watched.originCity, watched.destinationCity, w);
+    return { originCity: watched.originCity, destinationCity: watched.destinationCity, weightKg: w };
   }, [watched.originCity, watched.destinationCity, watched.weightKg]);
+
+  const { data: quote, isFetching: quoting } = useOrderQuote(quoteInput);
+  const costEstimate = quote
+    ? { freight: quote.freight, tolls: quote.tolls, fuel: quote.fuel, other: quote.other, total: quote.total }
+    : null;
 
   const goNext = async () => {
     const fields = step === 0 ? STEP1_FIELDS : STEP2_FIELDS;
@@ -56,9 +65,12 @@ export function OrderNewPage() {
 
   const onSubmit = async (data: OrderFormData) => {
     if (!selectedCustomer) return;
-    const cost = costEstimate ?? estimateCost(data.originCity, data.destinationCity, data.weightKg);
+    if (!costEstimate) { toast.error("Esperando el cálculo de la tarifa…"); return; }
     try {
-      const order = await createOrder.mutateAsync({ ...data, customerName: selectedCustomer.name, cost });
+      const order = await createOrder.mutateAsync({
+        ...data, customerName: selectedCustomer.name,
+        cost: costEstimate, rateId: quote?.rateId ?? undefined,
+      });
       toast.success(`Orden ${order.code} creada exitosamente`);
       navigate(`/orders/${order.id}`);
     } catch {
@@ -132,10 +144,20 @@ export function OrderNewPage() {
               </div>
 
               <Field label="Dirección de recogida (origen)" error={errors.originAddress?.message}>
-                <Input className="h-9" placeholder="Ej: Av. Las Industrias 1200, Bodega 3" {...register("originAddress")} />
+                <div className="flex gap-2">
+                  <Input className="h-9" placeholder="Ej: Av. Las Industrias 1200, Bodega 3" {...register("originAddress")} />
+                  <Button type="button" variant="outline" className="h-9 shrink-0" onClick={() => setPicker("origin")}>
+                    <MapPin className="h-4 w-4 mr-1" />Mapa
+                  </Button>
+                </div>
               </Field>
               <Field label="Dirección de entrega (destino)" error={errors.destinationAddress?.message}>
-                <Input className="h-9" placeholder="Ej: Calle Los Aromos 450, Galpón B" {...register("destinationAddress")} />
+                <div className="flex gap-2">
+                  <Input className="h-9" placeholder="Ej: Calle Los Aromos 450, Galpón B" {...register("destinationAddress")} />
+                  <Button type="button" variant="outline" className="h-9 shrink-0" onClick={() => setPicker("destination")}>
+                    <MapPin className="h-4 w-4 mr-1" />Mapa
+                  </Button>
+                </div>
               </Field>
               <Field label="Fecha planificada de entrega" error={errors.plannedDate?.message}>
                 <Input className="h-9" type="date" {...register("plannedDate")} />
@@ -191,16 +213,27 @@ export function OrderNewPage() {
 
             {/* Estimador de costo en tiempo real */}
             <Card className="p-5 h-fit">
-              <h4 className="font-semibold text-sm mb-4 text-muted-foreground uppercase tracking-wide">Costo estimado</h4>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Costo estimado</h4>
+                {quoting && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+              </div>
               {costEstimate ? (
                 <div className="space-y-2">
+                  {quote && (
+                    <div className={cn("mb-3 px-2.5 py-1.5 rounded-md text-xs font-medium",
+                      quote.matched ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700")}>
+                      {quote.matched
+                        ? `Tarifa ${quote.rateCode} aplicada · ${quote.distanceKm} km @ $${quote.pricePerKm.toLocaleString("es-CL")}/km`
+                        : `Sin tarifa para esta ruta · estimación (${quote.distanceKm} km)`}
+                    </div>
+                  )}
                   <CostLine label="Flete base" value={costEstimate.freight} />
                   <CostLine label="Peajes" value={costEstimate.tolls} />
                   <CostLine label="Combustible" value={costEstimate.fuel} />
                   <CostLine label="Otros" value={costEstimate.other} />
                   <Separator className="my-2" />
                   <CostLine label="Total estimado" value={costEstimate.total} bold />
-                  <p className="text-xs text-muted-foreground mt-3">Basado en tarifas vigentes y peso ingresado. El monto final puede variar.</p>
+                  <p className="text-xs text-muted-foreground mt-3">Calculado desde la tarifa vigente (Transportation Charge Management).</p>
                 </div>
               ) : (
                 <div className="text-center py-6 text-muted-foreground text-sm">
@@ -226,7 +259,7 @@ export function OrderNewPage() {
                 <SummaryBlock label="Peso / Volumen / Bultos" value={`${Number(watched.weightKg).toLocaleString("es-CL")} kg · ${watched.volumeM3} m³ · ${watched.units} uds`} />
               </div>
               <Separator />
-              <p className="text-xs text-muted-foreground">La orden se creará en estado <strong>Borrador</strong>. Deberás confirmarla para planificar el despacho.</p>
+              <p className="text-xs text-muted-foreground">La orden se creará en estado <strong>Pendiente</strong>. Asigna vehículo y conductor para iniciar el despacho.</p>
             </Card>
 
             <Card className="p-5 h-fit space-y-3">
@@ -243,6 +276,16 @@ export function OrderNewPage() {
               ) : <p className="text-sm text-muted-foreground">Sin estimación disponible</p>}
             </Card>
           </div>
+        )}
+
+        {picker && (
+          <LocationPickerDialog
+            open
+            onOpenChange={(o) => !o && setPicker(null)}
+            title={picker === "origin" ? "Dirección de recogida (origen)" : "Dirección de entrega (destino)"}
+            center={CITY_COORDS[picker === "origin" ? watched.originCity : watched.destinationCity] ?? CHILE_CENTER}
+            onSelect={(addr) => setValue(picker === "origin" ? "originAddress" : "destinationAddress", addr, { shouldValidate: true })}
+          />
         )}
 
         {/* Navegación de pasos */}

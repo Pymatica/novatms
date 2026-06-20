@@ -43,7 +43,7 @@ export function AuditPage() {
           </SelectContent>
         </Select>
       </div>
-      <DataTable columns={cols} rows={rows} empty={isLoading ? "Cargando…" : "Sin registros"} />
+      <DataTable columns={cols} rows={rows} empty={isLoading ? "Cargando…" : "Sin registros"} pageSize={10} noun="registros" />
     </div>
   );
 }

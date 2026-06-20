@@ -12,6 +12,24 @@ export const routes: GeoRoute[] = [
   ]},
 ];
 
+// Resuelve la geometría de un viaje: usa la ruta definida si existe, si no
+// dibuja la línea entre las paradas del propio viaje. Antes caía a routes[0]
+// ("Santiago → Valparaíso"), mostrando la ruta equivocada en todos los viajes
+// (routeId viene null en datos reales).
+export function tripRoute(trip: {
+  routeId: string | null;
+  originCity: string;
+  destinationCity: string;
+  stops: { lat: number; lng: number }[];
+}): GeoRoute {
+  const known = routes.find((r) => r.id === trip.routeId);
+  if (known) return known;
+  const path = trip.stops.map((s) => [s.lat, s.lng] as [number, number]);
+  return path.length >= 2
+    ? { id: "stops", name: `${trip.originCity} → ${trip.destinationCity}`, path }
+    : routes[0];
+}
+
 // Interpola una posición a lo largo de una ruta dado progress 0..1
 export function positionAt(route: GeoRoute, progress: number): [number, number] {
   const pts = route.path;
